@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 movementInput;
     [SerializeField] public float playerSpeed;
     [SerializeField] private GameObject bulletPrefab;
+    private KnockbackController knockback;
 
     [SerializeField] private PlayerSkinManager skinManager;
     private Animator playerAnimator;
@@ -144,6 +145,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         playerRigidBody = GetComponent<Rigidbody2D>();
+        knockback = GetComponent<KnockbackController>();
     }
 
     private void Update()
@@ -156,13 +158,14 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        playerRigidBody.linearVelocity = movementInput * playerSpeed;
-
         if (shootWaitTime > 0f)
         {
             shootWaitTime -= Time.fixedDeltaTime;
         }
 
+        if (knockback != null && knockback.IsKnockedBack) return;
+
+        playerRigidBody.linearVelocity = movementInput * playerSpeed;
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -363,12 +366,14 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    public void TakeDamage(GameObject shooter)
+    public void TakeDamage(GameObject shooter, Vector2 direction)
     {
         if (!canShoot || !isAlive)
         {
             return;
         }
+
+        knockback.ApplyKnockback(direction);
 
         if (hasWhereAmI)
         {

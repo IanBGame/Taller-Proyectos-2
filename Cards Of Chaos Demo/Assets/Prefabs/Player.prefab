@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 8198668492760744874}
   - component: {fileID: 232880903678110578}
   - component: {fileID: 3929141115373662949}
+  - component: {fileID: 8977524520079088323}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -94,7 +95,7 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
-  m_LinearDamping: 0
+  m_LinearDamping: 5
   m_AngularDamping: 0.05
   m_GravityScale: 0
   m_Material: {fileID: 0}
@@ -342,6 +343,21 @@ MonoBehaviour:
     m_Bits: 0
   checkRadius: 0.5
   maxAttempts: 30
+--- !u!114 &8977524520079088323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8194779976648125582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 920ffaa3389bdff4c9527ea6587f0cce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KnockbackController
+  player: {fileID: 8963622021755807513}
+  knockbackForce: 8
+  stunDuration: 0.2
 --- !u!1 &8204578063367529069
 GameObject:
   m_ObjectHideFlags: 0

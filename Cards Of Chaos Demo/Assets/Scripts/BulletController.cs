@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using UnityEngine;
 
 public class BulletController : MonoBehaviour
@@ -22,13 +21,19 @@ public class BulletController : MonoBehaviour
 
     public int maxBounces = 3;
 
+    // Guardamos la dirección exacta en la que se mueve la bala
+    private Vector2 moveDirection;
+
     void Start()
     {
-        
+        // Inicializamos la dirección inicial por si choca nada más dispararse
+        moveDirection = GetCurrentDirection();
     }
 
     void Update()
     {
+        Vector3 prevPos = transform.position;
+
         if (useCustomDirection)
         {
             transform.position += (Vector3)(customDirection.normalized * bulletSpeed * Time.deltaTime);
@@ -53,6 +58,13 @@ public class BulletController : MonoBehaviour
             }
         }
 
+        // Calculamos el vector real hacia donde avanzó la bala este frame
+        Vector2 delta = (Vector2)(transform.position - prevPos);
+        if (delta.sqrMagnitude > 0.00001f)
+        {
+            moveDirection = delta.normalized;
+        }
+
         bulletTimer -= Time.deltaTime;
 
         if (bulletTimer <= 0)
@@ -65,9 +77,9 @@ public class BulletController : MonoBehaviour
     {
         if (other.GetComponent<BulletController>() != null) return;
 
-        PlayerController target = other.GetComponent<PlayerController>();
+        PlayerController target = other.GetComponentInParent<PlayerController>();
 
-        if (target == null) // Significa que es pared, intentar aplicar rubber rounds
+        if (target == null) // Pared
         {
             PlayerController shooterController = shooter != null ? shooter.GetComponent<PlayerController>() : null;
 
@@ -79,6 +91,7 @@ public class BulletController : MonoBehaviour
                 float randomAngle = Random.Range(-60f, 60f);
                 customDirection = (Quaternion.Euler(0, 0, randomAngle) * (-currentDir)).normalized;
                 useCustomDirection = true;
+                moveDirection = customDirection;
                 transform.position += (Vector3)(customDirection * 0.1f);
             }
             else
@@ -93,18 +106,23 @@ public class BulletController : MonoBehaviour
             return;
         }
 
+        KnockbackController targetKnockback = target.GetComponent<KnockbackController>();
+        if (targetKnockback != null)
+        {
+            targetKnockback.ApplyKnockback(moveDirection);
+        }
+
         if (shooter != null)
         {
-            target.TakeDamage(shooter);
+            target.TakeDamage(shooter, moveDirection);
         }
 
         if (!isPierce)
         {
             Destroy(gameObject);
         }
-
-        
     }
+
 
     private Vector2 GetCurrentDirection()
     {
@@ -115,5 +133,4 @@ public class BulletController : MonoBehaviour
         if (bulletRight) return Vector2.right;
         return Vector2.right;
     }
-
 }
