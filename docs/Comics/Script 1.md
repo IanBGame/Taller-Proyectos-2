@@ -21,7 +21,8 @@ Vemos como el azul intenta evitar a su club de fans por que no quiere socializar
 
 
 ## ROSA PAGINA //
-Vemos como rosa con una sonrisa picara huye de un pobre ciudadano al que ha gastado una broma, podríamos ponerle un cubo en la cabeza y que esté mojado, y luego el pobre bromeado se da contra una farola y cae, rosa se rie y llega a su destino. 
+Vemos como rosa con una sonrisa picara huye de un pobre ciudadano al que ha gastado una broma, podríamos ponerle un cubo en la cabeza y que esté mojado (Posible Referencia: <img width="247" height="429" alt="image" src="https://github.com/user-attachments/assets/9040d18d-e010-4ffa-964a-5cc656582d16" />)
+, y luego el pobre bromeado se da contra una farola y cae, rosa se rie y llega a su destino.
 
 
 ## VERDE PAGINA //
