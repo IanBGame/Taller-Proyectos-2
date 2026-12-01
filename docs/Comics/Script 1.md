@@ -12,7 +12,8 @@ Verde(Smartypants): Xerólas // Éxypna // Pasado: Sus padres son dueños de una
 
 ## AMARILLO PAGINA //
 Vemos como amarillo avanza por las calles, con comentarios de los ciudadanos de porque alguien con tan poco talento ha entrado en el campeonato.
-Luego aparece un monstruo y al verlo amarillo lo ANIQUILA(Podemos parodiar <img width="430" height="269" alt="image" src="https://github.com/user-attachments/assets/279c7757-f488-42f7-b10d-c859748fdc68" />), tras el ataque solo queda un minicrater o una marca quemada y el humo del ataque. El ultimo panel muestra como los ciudadanos asustados dicen que se regulara no?
+Luego aparece un monstruo y al verlo amarillo lo ANIQUILA(Podemos parodiar <img width="430" height="269" alt="image" src="https://github.com/user-attachments/assets/279c7757-f488-42f7-b10d-c859748fdc68" />  <img width="430" height="242" alt="image" src="https://github.com/user-attachments/assets/434a7c30-3656-42e2-a214-d1de469adbe5" />
+), tras el ataque solo queda un minicrater o una marca quemada y el humo del ataque. El ultimo panel muestra como los ciudadanos asustados dicen que se regulara no?
 
 
 ## AZUL PAGINA //
