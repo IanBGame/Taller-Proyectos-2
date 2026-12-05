@@ -15,6 +15,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject bulletPrefab;
     private KnockbackController knockback;
 
+    private float dashMultiplier = 1f;
+    private float sugarRushMultiplier = 1f;
+
+    private Coroutine dashCoroutine;
+    private Coroutine sugarRushCoroutine;
+
     [SerializeField] private PlayerSkinManager skinManager;
     private Animator playerAnimator;
 
@@ -165,7 +171,7 @@ public class PlayerController : MonoBehaviour
 
         if (knockback != null && knockback.IsKnockedBack) return;
 
-        playerRigidBody.linearVelocity = movementInput * playerSpeed;
+        playerRigidBody.linearVelocity = movementInput * playerSpeed * dashMultiplier * sugarRushMultiplier;
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -420,6 +426,8 @@ public class PlayerController : MonoBehaviour
         {
             CombatManager.instance.PlayerDied(playerID);
         }
+
+        StopRoundAbilities();
     }
 
     public void ResetForNewRound()
@@ -439,6 +447,7 @@ public class PlayerController : MonoBehaviour
         playerRigidBody.angularVelocity = 0f;
 
         enabled = true;
+        StopRoundAbilities();
     }
 
     public void DisableShoot()
@@ -454,6 +463,7 @@ public class PlayerController : MonoBehaviour
             StopCoroutine(corrutinaAtaque);
             corrutinaAtaque = null;
         }
+        StopRoundAbilities();
     }
 
     public void ApplyHeal()
@@ -527,16 +537,61 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator Dash()
     {
-        playerSpeed *= 2;
-        yield return new WaitForSeconds(2);
-        playerSpeed /= 2;
+        if(hasDash)
+        {
+            dashMultiplier = 2f;
+            yield return new WaitForSeconds(1f);
+
+            dashMultiplier = 1f;
+            dashCoroutine = null;
+        }
+        
     }
 
-    private void Gamble(int numGamble)
+    private IEnumerator SugarRush()
     {
+        sugarRushMultiplier = 2.5f;
 
+        yield return new WaitForSeconds(10f);
+        
+        sugarRushMultiplier = 0.5f;
+
+        yield return new WaitForSeconds(5f);
+
+        sugarRushMultiplier = 1f;
+
+        sugarRushCoroutine = null;
     }
-    
+
+    public void StartRoundAbilities()
+    {
+       StopRoundAbilities();
+
+        if (hasSugarRush)
+        {
+            sugarRushCoroutine = StartCoroutine(SugarRush());
+        }
+    }
+
+    private void StopRoundAbilities()
+    {
+        if (dashCoroutine != null)
+        {
+            StopCoroutine(dashCoroutine);
+            dashCoroutine = null;
+        }
+
+        if(sugarRushCoroutine != null)
+        {
+            StopCoroutine(sugarRushCoroutine);
+            sugarRushCoroutine = null;
+        }
+
+        dashMultiplier = 1f;
+        sugarRushMultiplier = 1f;
+    }
+
+
     private void WhereAmI()
     {
         GetComponent<TeleportController>().Teleport();
