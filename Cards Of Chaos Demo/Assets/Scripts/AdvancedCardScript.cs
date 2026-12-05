@@ -229,6 +229,14 @@ public class AdvancedCardScript : MonoBehaviour
                 playerStats.hasRubberRounds = true;
                 break;
 
+            case CardType.sugarRush:
+                playerStats.hasSugarRush = true;
+                break;
+
+            case CardType.dash:
+                playerStats.hasDash = true;
+                break;
+
             default:
                 // Carta todavía sin implementar
                 return false;
@@ -247,6 +255,7 @@ private bool GiveRandomPower(PlayerStats stats, PlayerController target)
            BasicCardScript.CardType.FireRateUp,
            BasicCardScript.CardType.ProjectileSizeUp,
            BasicCardScript.CardType.RangeUp
+           
         };
 
         List<CardType> advancedCards = new List<CardType>//AŃADIR AQUI LAS CARTAS QUE PONGAMOS
@@ -255,7 +264,9 @@ private bool GiveRandomPower(PlayerStats stats, PlayerController target)
         CardType.spreadShot,
         CardType.pierce,
         CardType.heal,
-        CardType.whereAmI
+        CardType.whereAmI,
+        CardType.sugarRush,
+        CardType.dash
         };
 
         advancedCards.RemoveAll(type => stats.HasAdvancedCard(type));
