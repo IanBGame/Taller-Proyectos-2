@@ -15,9 +15,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject bulletPrefab;
     private KnockbackController knockback;
 
-    private float dashMultiplier = 1f;
-    private float sugarRushMultiplier = 1f;
+    [SerializeField] private float stasisWaitTime = 3f;
+    [SerializeField] private float dashMultiplier = 1f;
+    [SerializeField] private float sugarRushMultiplier = 1f;
 
+    private Coroutine stasisCoroutine;
     private Coroutine dashCoroutine;
     private Coroutine sugarRushCoroutine;
 
@@ -28,6 +30,7 @@ public class PlayerController : MonoBehaviour
     public float currentHealth;
     [SerializeField] private float bulletAngle = 20f; //10-20-30-45
 
+    private bool isInvulnerable = false;
 
     public float maxHealth;
     public float projectileSize;
@@ -160,6 +163,12 @@ public class PlayerController : MonoBehaviour
         {
             playerAnimator.SetFloat("Speed", movementInput.magnitude);
         }
+
+        if(hasStasis)
+        {
+            CheckStasis();
+        }
+        
     }
 
     private void FixedUpdate()
@@ -374,7 +383,7 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(GameObject shooter, Vector2 direction)
     {
-        if (!canShoot || !isAlive)
+        if (!canShoot || !isAlive || isInvulnerable)
         {
             return;
         }
@@ -427,6 +436,7 @@ public class PlayerController : MonoBehaviour
             CombatManager.instance.PlayerDied(playerID);
         }
 
+        CancelStasis();
         StopRoundAbilities();
     }
 
@@ -447,6 +457,7 @@ public class PlayerController : MonoBehaviour
         playerRigidBody.angularVelocity = 0f;
 
         enabled = true;
+        CancelStasis();
         StopRoundAbilities();
     }
 
@@ -463,6 +474,7 @@ public class PlayerController : MonoBehaviour
             StopCoroutine(corrutinaAtaque);
             corrutinaAtaque = null;
         }
+        CancelStasis();
         StopRoundAbilities();
     }
 
@@ -563,6 +575,47 @@ public class PlayerController : MonoBehaviour
         sugarRushCoroutine = null;
     }
 
+    private IEnumerator Stasis()
+    {
+        yield return new WaitForSeconds(stasisWaitTime);
+
+        isInvulnerable = true;
+
+        stasisCoroutine = null;
+    }
+
+    private void CheckStasis()
+    {
+        if(!hasStats || !canShoot || !isAlive)
+        {
+            CancelStasis();
+            return;
+        }
+
+        bool isMoving = movementInput.sqrMagnitude > 0.01f;
+        bool isAttacking = AttackPulsado;
+
+        if(isMoving || isAttacking)
+        {
+            CancelStasis();
+        }
+        else if(!isInvulnerable && stasisCoroutine == null)
+        {
+            stasisCoroutine = StartCoroutine(Stasis());
+        }
+    }
+
+    private void CancelStasis()
+    {
+        if(stasisCoroutine != null)
+        {
+            stopCoroutine(stasisCoroutine);
+            stasisCoroutine = null;
+        }
+
+        isInvulnerable = false;
+    }
+
     public void StartRoundAbilities()
     {
        StopRoundAbilities();
@@ -596,4 +649,6 @@ public class PlayerController : MonoBehaviour
     {
         GetComponent<TeleportController>().Teleport();
     }
+
+
 }
