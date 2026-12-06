@@ -237,6 +237,10 @@ public class AdvancedCardScript : MonoBehaviour
                 playerStats.hasDash = true;
                 break;
 
+            case CardType.stasis:
+                playerStats.hasStasis = true;
+                break;
+
             default:
                 // Carta todavía sin implementar
                 return false;
@@ -266,7 +270,8 @@ private bool GiveRandomPower(PlayerStats stats, PlayerController target)
         CardType.heal,
         CardType.whereAmI,
         CardType.sugarRush,
-        CardType.dash
+        CardType.dash,
+        CardType.stasis
         };
 
         advancedCards.RemoveAll(type => stats.HasAdvancedCard(type));
