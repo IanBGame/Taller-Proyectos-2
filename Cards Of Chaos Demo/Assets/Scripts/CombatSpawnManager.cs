@@ -42,6 +42,8 @@ public class CombatSpawnManager : MonoBehaviour
                 playerController.RefreshStats();
                 playerController.ResetForNewRound();
                 playerController.canShoot = true;
+
+                playerController.StartRoundAbilities();
             }
         }
     }

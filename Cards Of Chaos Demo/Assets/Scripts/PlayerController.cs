@@ -15,6 +15,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject bulletPrefab;
     private KnockbackController knockback;
 
+    [SerializeField] private float stasisWaitTime = 3f;
+    [SerializeField] private float dashMultiplier = 1f;
+    [SerializeField] private float sugarRushMultiplier = 1f;
+
+    private Coroutine stasisCoroutine;
+    private Coroutine dashCoroutine;
+    private Coroutine sugarRushCoroutine;
+
     [SerializeField] private PlayerSkinManager skinManager;
     private Animator playerAnimator;
 
@@ -22,6 +30,7 @@ public class PlayerController : MonoBehaviour
     public float currentHealth;
     [SerializeField] private float bulletAngle = 20f; //10-20-30-45
 
+    private bool isInvulnerable = false;
 
     public float maxHealth;
     public float projectileSize;
@@ -154,6 +163,12 @@ public class PlayerController : MonoBehaviour
         {
             playerAnimator.SetFloat("Speed", movementInput.magnitude);
         }
+
+        if(hasStasis)
+        {
+            CheckStasis();
+        }
+        
     }
 
     private void FixedUpdate()
@@ -165,7 +180,7 @@ public class PlayerController : MonoBehaviour
 
         if (knockback != null && knockback.IsKnockedBack) return;
 
-        playerRigidBody.linearVelocity = movementInput * playerSpeed;
+        playerRigidBody.linearVelocity = movementInput * playerSpeed * dashMultiplier * sugarRushMultiplier;
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -368,7 +383,7 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(GameObject shooter, Vector2 direction)
     {
-        if (!canShoot || !isAlive)
+        if (!canShoot || !isAlive || isInvulnerable)
         {
             return;
         }
@@ -420,6 +435,9 @@ public class PlayerController : MonoBehaviour
         {
             CombatManager.instance.PlayerDied(playerID);
         }
+
+        CancelStasis();
+        StopRoundAbilities();
     }
 
     public void ResetForNewRound()
@@ -439,6 +457,8 @@ public class PlayerController : MonoBehaviour
         playerRigidBody.angularVelocity = 0f;
 
         enabled = true;
+        CancelStasis();
+        StopRoundAbilities();
     }
 
     public void DisableShoot()
@@ -454,6 +474,8 @@ public class PlayerController : MonoBehaviour
             StopCoroutine(corrutinaAtaque);
             corrutinaAtaque = null;
         }
+        CancelStasis();
+        StopRoundAbilities();
     }
 
     public void ApplyHeal()
@@ -527,18 +549,106 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator Dash()
     {
-        playerSpeed *= 2;
-        yield return new WaitForSeconds(2);
-        playerSpeed /= 2;
+        if(hasDash)
+        {
+            dashMultiplier = 2f;
+            yield return new WaitForSeconds(1f);
+
+            dashMultiplier = 1f;
+            dashCoroutine = null;
+        }
+        
     }
 
-    private void Gamble(int numGamble)
+    private IEnumerator SugarRush()
     {
+        sugarRushMultiplier = 2.5f;
 
+        yield return new WaitForSeconds(10f);
+        
+        sugarRushMultiplier = 0.5f;
+
+        yield return new WaitForSeconds(5f);
+
+        sugarRushMultiplier = 1f;
+
+        sugarRushCoroutine = null;
     }
-    
+
+    private IEnumerator Stasis()
+    {
+        yield return new WaitForSeconds(stasisWaitTime);
+
+        isInvulnerable = true;
+
+        stasisCoroutine = null;
+    }
+
+    private void CheckStasis()
+    {
+        if(!hasStats || !canShoot || !isAlive)
+        {
+            CancelStasis();
+            return;
+        }
+
+        bool isMoving = movementInput.sqrMagnitude > 0.01f;
+        bool isAttacking = AttackPulsado;
+
+        if(isMoving || isAttacking)
+        {
+            CancelStasis();
+        }
+        else if(!isInvulnerable && stasisCoroutine == null)
+        {
+            stasisCoroutine = StartCoroutine(Stasis());
+        }
+    }
+
+    private void CancelStasis()
+    {
+        if(stasisCoroutine != null)
+        {
+            stopCoroutine(stasisCoroutine);
+            stasisCoroutine = null;
+        }
+
+        isInvulnerable = false;
+    }
+
+    public void StartRoundAbilities()
+    {
+       StopRoundAbilities();
+
+        if (hasSugarRush)
+        {
+            sugarRushCoroutine = StartCoroutine(SugarRush());
+        }
+    }
+
+    private void StopRoundAbilities()
+    {
+        if (dashCoroutine != null)
+        {
+            StopCoroutine(dashCoroutine);
+            dashCoroutine = null;
+        }
+
+        if(sugarRushCoroutine != null)
+        {
+            StopCoroutine(sugarRushCoroutine);
+            sugarRushCoroutine = null;
+        }
+
+        dashMultiplier = 1f;
+        sugarRushMultiplier = 1f;
+    }
+
+
     private void WhereAmI()
     {
         GetComponent<TeleportController>().Teleport();
     }
+
+
 }
