@@ -241,6 +241,10 @@ public class AdvancedCardScript : MonoBehaviour
                 playerStats.hasStasis = true;
                 break;
 
+            case CardType.kaboom:
+                playerStats.hasKaboom = true;
+                break;
+
             default:
                 // Carta todavía sin implementar
                 return false;
