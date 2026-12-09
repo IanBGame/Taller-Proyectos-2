@@ -18,6 +18,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject bulletPrefab;
     private KnockbackController knockback;
 
+    //Ice Rounds logic
+    private int countCheck = 0;
+    public bool freeze = false;
+
     [SerializeField] private float stasisWaitTime = 3f;
     [SerializeField] private float dashMultiplier = 1f;
     [SerializeField] private float sugarRushMultiplier = 1f;
@@ -25,6 +29,7 @@ public class PlayerController : MonoBehaviour
     private Coroutine stasisCoroutine;
     private Coroutine dashCoroutine;
     private Coroutine sugarRushCoroutine;
+    private Coroutine iceRoundCoroutine;
 
     [SerializeField] private PlayerSkinManager skinManager;
     private Animator playerAnimator;
@@ -348,10 +353,16 @@ public class PlayerController : MonoBehaviour
 
     public IEnumerator ShootBullet(int direction)
     {
+        countCheck++;
         while (AttackPulsado)
         {
             if (canShoot && shootWaitTime <= 0f)
             {
+                if(hasIceRounds && countCheck == 5)
+                {
+                    countCheck = 0;
+                    freeze = true;
+                }
                 if (hasSpreadShot)
                 {
                     SpreadShot(direction);
@@ -389,10 +400,9 @@ public class PlayerController : MonoBehaviour
             }
             yield return null;
         }
-
     }
 
-    public void TakeDamage(GameObject shooter, Vector2 direction)
+    public void TakeDamage(GameObject shooter, Vector2 direction, bool ice)
     {
         if (!canShoot || !isAlive || isInvulnerable)
         {
@@ -414,6 +424,10 @@ public class PlayerController : MonoBehaviour
         {
             kaboomTimer = kaboomCooldown;
             Kaboom();
+        if (ice == true)
+        {
+            StartCoroutine(AffectedWithIceRound());
+            shooter.GetComponent<PlayerController>().freeze = false;
         }
 
         if (currentHealth <= 0)
@@ -575,7 +589,6 @@ public class PlayerController : MonoBehaviour
             dashMultiplier = 1f;
             dashCoroutine = null;
         }
-        
     }
 
     private IEnumerator SugarRush()
@@ -591,6 +604,16 @@ public class PlayerController : MonoBehaviour
         sugarRushMultiplier = 1f;
 
         sugarRushCoroutine = null;
+    }
+
+    private IEnumerator AffectedWithIceRound()
+    {
+        playerSpeed = playerSpeed / 2;
+
+        yield return new WaitForSeconds(3.0f);
+
+        playerSpeed = playerSpeed * 2;
+        iceRoundCoroutine = null;
     }
 
     private IEnumerator Stasis()

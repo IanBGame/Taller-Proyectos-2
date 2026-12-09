@@ -15,6 +15,7 @@ public class AdvancedCardScript : MonoBehaviour
     public Sprite spriteSpreadShot;
     public Sprite spriteWhereAmI; 
     public Sprite spriteRubberRounds; 
+    public Sprite spriteIceRounds; 
 
     [SerializeField] private float fireRateDecrease = 0.05f;
 
@@ -53,7 +54,11 @@ public class AdvancedCardScript : MonoBehaviour
 
         switch (cardType)
         {
-            case CardType.iceRounds:            //Por implementar
+            case CardType.iceRounds:   
+                   
+                if (spriteIceRounds != null)
+                { spriteRenderer.sprite = spriteIceRounds; }
+                else Debug.LogWarning("No hay Sprites en la carta: Ice Rounds (Adv)");
 
                 break;
 
@@ -121,7 +126,11 @@ public class AdvancedCardScript : MonoBehaviour
 
                 break;
             case CardType.heal:
-                spriteRenderer.sprite = spriteHeal;
+
+                if (spriteHeal!= null)
+                { spriteRenderer.sprite = spriteHeal; }
+                else Debug.LogWarning("No hay Sprites en la carta: Heal (Adv)");
+
                 break;
             case CardType.stasis:                        //Por implementar
 
@@ -243,6 +252,8 @@ public class AdvancedCardScript : MonoBehaviour
 
             case CardType.kaboom:
                 playerStats.hasKaboom = true;
+            case CardType.iceRounds:
+                playerStats.hasIceRounds = true;
                 break;
 
             default:

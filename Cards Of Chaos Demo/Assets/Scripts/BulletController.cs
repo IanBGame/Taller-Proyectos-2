@@ -13,7 +13,7 @@ public class BulletController : MonoBehaviour
     public bool bulletLeft;
     public bool bulletRight;
 
-    public bool isIceBullet;
+    public bool isIceBullet = false;
     public bool isPierce;
 
     public bool useCustomDirection = false;
@@ -28,6 +28,10 @@ public class BulletController : MonoBehaviour
     {
         // Inicializamos la dirección inicial por si choca nada más dispararse
         moveDirection = GetCurrentDirection();
+        if(shooter.GetComponent<PlayerController>().freeze == true)
+        {
+            isIceBullet = true;
+        }
     }
 
     void Update()
@@ -114,7 +118,7 @@ public class BulletController : MonoBehaviour
 
         if (shooter != null)
         {
-            target.TakeDamage(shooter, moveDirection);
+            target.TakeDamage(shooter, moveDirection, isIceBullet);
         }
 
         if (!isPierce)
