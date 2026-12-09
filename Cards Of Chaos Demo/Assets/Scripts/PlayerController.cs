@@ -1,5 +1,8 @@
-    using System.Collections;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Security.Cryptography;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
@@ -69,6 +72,9 @@ public class PlayerController : MonoBehaviour
     public bool isAlive = true;
     public bool canShoot = true;
 
+    [SerializeField] private float kaboomRadius = 3f;
+    [SerializeField] private float kaboomCooldown = 2f;
+    private float kaboomTimer = 0f;
 
     public void LoadPlayerStats()
     {
@@ -173,7 +179,12 @@ public class PlayerController : MonoBehaviour
         {
             CheckStasis();
         }
-        
+
+        if (kaboomTimer > 0f)
+        {
+            kaboomTimer -= Time.deltaTime;
+        }
+
     }
 
     private void FixedUpdate()
@@ -409,6 +420,10 @@ public class PlayerController : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth);
 
+        if(hasKaboom && kaboomTimer <= 0f)
+        {
+            kaboomTimer = kaboomCooldown;
+            Kaboom();
         if (ice == true)
         {
             StartCoroutine(AffectedWithIceRound());
@@ -419,6 +434,7 @@ public class PlayerController : MonoBehaviour
         {
             PlayerDeath(shooter);
         }
+
     }
 
     private void PlayerDeath(GameObject shooter)
@@ -675,5 +691,46 @@ public class PlayerController : MonoBehaviour
         GetComponent<TeleportController>().Teleport();
     }
 
+    private void Kaboom()
+    {
+        Collider2D[] nearbyObjects = Physics2D.OverlapCircleAll(transform.position, kaboomRadius);
+        HashSet<PlayerController> playersHit = new HashSet<PlayerController>();
+
+        foreach (Collider2D collider in nearbyObjects)
+        {
+            PlayerController target = collider.GetComponentInParent<PlayerController>();
+
+            if(target == null || target == this || !isAlive || playersHit.Contains(target))
+            {
+                continue;
+            }
+
+            playersHit.Add(target);
+
+            target.TakeExplosionDamage(gameObject);
+        }
+    }
+
+    public void TakeExplosionDamage(GameObject attacker)
+    {
+        if(!canShoot || !isAlive || isInvulnerable)
+        {
+            return;
+        }
+
+        currentHealth--;
+        currentHealth = Mathf.Max(currentHealth, 0);
+
+        if(currentHealth < 0)
+        {
+            PlayerDeath(attacker);
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, kaboomRadius);
+    }
 
 }

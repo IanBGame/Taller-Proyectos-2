@@ -250,6 +250,8 @@ public class AdvancedCardScript : MonoBehaviour
                 playerStats.hasStasis = true;
                 break;
 
+            case CardType.kaboom:
+                playerStats.hasKaboom = true;
             case CardType.iceRounds:
                 playerStats.hasIceRounds = true;
                 break;
