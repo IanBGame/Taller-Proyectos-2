@@ -76,6 +76,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float kaboomCooldown = 2f;
     private float kaboomTimer = 0f;
 
+    [SerializeField] private ParticleSystem confettiPrefab;
+    [SerializeField] private float ConfettiInterval = 5f;
+
+    private Coroutine confettiCoroutine;
+
     public void LoadPlayerStats()
     {
         Debug.Log("1. Entrando en LoadPlayerStats");
@@ -420,10 +425,11 @@ public class PlayerController : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth);
 
-        if(hasKaboom && kaboomTimer <= 0f)
+        if (hasKaboom && kaboomTimer <= 0f)
         {
             kaboomTimer = kaboomCooldown;
             Kaboom();
+        }
         if (ice == true)
         {
             StartCoroutine(AffectedWithIceRound());
@@ -665,6 +671,11 @@ public class PlayerController : MonoBehaviour
         {
             sugarRushCoroutine = StartCoroutine(SugarRush());
         }
+
+        if (hasConfetti && confettiPrefab != null)
+        {
+            confettiCoroutine = StartCoroutine(Confetti());
+        }
     }
 
     private void StopRoundAbilities()
@@ -679,6 +690,12 @@ public class PlayerController : MonoBehaviour
         {
             StopCoroutine(sugarRushCoroutine);
             sugarRushCoroutine = null;
+        }
+
+        if (confettiCoroutine != null)
+        {
+            StopCoroutine(confettiCoroutine);
+            confettiCoroutine = null;
         }
 
         dashMultiplier = 1f;
@@ -733,4 +750,26 @@ public class PlayerController : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, kaboomRadius);
     }
 
+    private IEnumerator Confetti()
+    {
+        while(hasConfetti && isAlive && canShoot)
+        {
+            yield return new WaitForSeconds(ConfettiInterval);
+
+            if(!hasConfetti || !isAlive || !canShoot)
+            {
+                break;
+            }
+
+            ParticleSystem particles = Instantiate(confettiPrefab, transform.position, Quaternion.identity);
+
+            particles.Play();
+
+            Destroy(particles.gameObject, particles.main.duration + particles.main.startLifetime.constantMax + 0.5f);
+
+            confettiCoroutine = null;
+        }
+    }
+
 }
+
