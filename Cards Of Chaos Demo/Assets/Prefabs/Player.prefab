@@ -53,6 +53,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   playerSpeed: 4
   bulletPrefab: {fileID: 7911019091856157836, guid: b8c91508c759bb640b45e662825b2831, type: 3}
+  freeze: 0
+  stasisWaitTime: 3
+  dashMultiplier: 1
+  sugarRushMultiplier: 1
   skinManager: {fileID: 8198668492760744874}
   playerID: 0
   currentHealth: 0
@@ -82,6 +86,10 @@ MonoBehaviour:
   hasKaboom: 0
   isAlive: 1
   canShoot: 1
+  kaboomRadius: 3
+  kaboomCooldown: 2
+  confettiPrefab: {fileID: 4594650467161310891, guid: 843271fa9740e5a42bfd3af1bb9b64c6, type: 3}
+  ConfettiInterval: 5
 --- !u!50 &8963622021755807513
 Rigidbody2D:
   serializedVersion: 5

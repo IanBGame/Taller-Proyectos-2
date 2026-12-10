@@ -252,8 +252,14 @@ public class AdvancedCardScript : MonoBehaviour
 
             case CardType.kaboom:
                 playerStats.hasKaboom = true;
+                break;
+
             case CardType.iceRounds:
                 playerStats.hasIceRounds = true;
+                break;
+
+            case CardType.confetti:
+                playerStats.hasConfetti = true;
                 break;
 
             default:
@@ -286,7 +292,8 @@ private bool GiveRandomPower(PlayerStats stats, PlayerController target)
         CardType.whereAmI,
         CardType.sugarRush,
         CardType.dash,
-        CardType.stasis
+        CardType.stasis,
+        CardType.confetti
         };
 
         advancedCards.RemoveAll(type => stats.HasAdvancedCard(type));
