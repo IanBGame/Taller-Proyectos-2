@@ -279,6 +279,10 @@ MonoBehaviour:
   hasKaboom: 0
   isAlive: 1
   canShoot: 1
+  kaboomRadius: 3
+  kaboomCooldown: 2
+  confettiPrefab: {fileID: 4594650467161310891, guid: 843271fa9740e5a42bfd3af1bb9b64c6, type: 3}
+  ConfettiInterval: 5
 --- !u!50 &8963622021755807513
 Rigidbody2D:
   serializedVersion: 5

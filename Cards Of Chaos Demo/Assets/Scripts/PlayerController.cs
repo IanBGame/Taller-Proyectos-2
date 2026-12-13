@@ -1,5 +1,8 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Security.Cryptography;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
@@ -74,6 +77,14 @@ public class PlayerController : MonoBehaviour
     public bool canShoot = true;
 
     public Coroutine BooCoroutine { get => booCoroutine; set => booCoroutine = value; }
+    [SerializeField] private float kaboomRadius = 3f;
+    [SerializeField] private float kaboomCooldown = 2f;
+    private float kaboomTimer = 0f;
+
+    [SerializeField] private ParticleSystem confettiPrefab;
+    [SerializeField] private float ConfettiInterval = 5f;
+
+    private Coroutine confettiCoroutine;
 
     public void LoadPlayerStats()
     {
@@ -186,7 +197,12 @@ public class PlayerController : MonoBehaviour
         {
             CheckStasis();
         }
-        
+
+        if (kaboomTimer > 0f)
+        {
+            kaboomTimer -= Time.deltaTime;
+        }
+
     }
 
     private void FixedUpdate()
@@ -432,6 +448,11 @@ public class PlayerController : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth);
 
+        if (hasKaboom && kaboomTimer <= 0f)
+        {
+            kaboomTimer = kaboomCooldown;
+            Kaboom();
+        }
         if (ice == true)
         {
             iceRoundCoroutine = StartCoroutine(AffectedWithIceRound());
@@ -442,6 +463,7 @@ public class PlayerController : MonoBehaviour
         {
             PlayerDeath(shooter);
         }
+
     }
 
     private void PlayerDeath(GameObject shooter)
@@ -683,6 +705,11 @@ public class PlayerController : MonoBehaviour
         {
             sugarRushCoroutine = StartCoroutine(SugarRush());
         }
+
+        if (hasConfetti && confettiPrefab != null)
+        {
+            confettiCoroutine = StartCoroutine(Confetti());
+        }
     }
 
     private void StopRoundAbilities()
@@ -699,6 +726,12 @@ public class PlayerController : MonoBehaviour
             sugarRushCoroutine = null;
         }
 
+        if (confettiCoroutine != null)
+        {
+            StopCoroutine(confettiCoroutine);
+            confettiCoroutine = null;
+        }
+
         dashMultiplier = 1f;
         sugarRushMultiplier = 1f;
     }
@@ -709,5 +742,68 @@ public class PlayerController : MonoBehaviour
         GetComponent<TeleportController>().Teleport();
     }
 
+    private void Kaboom()
+    {
+        Collider2D[] nearbyObjects = Physics2D.OverlapCircleAll(transform.position, kaboomRadius);
+        HashSet<PlayerController> playersHit = new HashSet<PlayerController>();
+
+        foreach (Collider2D collider in nearbyObjects)
+        {
+            PlayerController target = collider.GetComponentInParent<PlayerController>();
+
+            if(target == null || target == this || !isAlive || playersHit.Contains(target))
+            {
+                continue;
+            }
+
+            playersHit.Add(target);
+
+            target.TakeExplosionDamage(gameObject);
+        }
+    }
+
+    public void TakeExplosionDamage(GameObject attacker)
+    {
+        if(!canShoot || !isAlive || isInvulnerable)
+        {
+            return;
+        }
+
+        currentHealth--;
+        currentHealth = Mathf.Max(currentHealth, 0);
+
+        if(currentHealth < 0)
+        {
+            PlayerDeath(attacker);
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, kaboomRadius);
+    }
+
+    private IEnumerator Confetti()
+    {
+        while(hasConfetti && isAlive && canShoot)
+        {
+            yield return new WaitForSeconds(ConfettiInterval);
+
+            if(!hasConfetti || !isAlive || !canShoot)
+            {
+                break;
+            }
+
+            ParticleSystem particles = Instantiate(confettiPrefab, transform.position, Quaternion.identity);
+
+            particles.Play();
+
+            Destroy(particles.gameObject, particles.main.duration + particles.main.startLifetime.constantMax + 0.5f);
+
+            confettiCoroutine = null;
+        }
+    }
 
 }
+
