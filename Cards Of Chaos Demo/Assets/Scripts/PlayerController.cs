@@ -12,6 +12,8 @@ using Debug = UnityEngine.Debug;
 
 public class PlayerController : MonoBehaviour
 {
+    private Direction directionCase;
+    private bool isInverted = false;
     private Rigidbody2D playerRigidBody;
     private Vector2 movementInput;
     [SerializeField] public float playerSpeed;
@@ -30,6 +32,8 @@ public class PlayerController : MonoBehaviour
     private Coroutine dashCoroutine;
     private Coroutine sugarRushCoroutine;
     private Coroutine iceRoundCoroutine;
+    public Coroutine booCoroutine;
+
 
     [SerializeField] private PlayerSkinManager skinManager;
     private Animator playerAnimator;
@@ -72,6 +76,7 @@ public class PlayerController : MonoBehaviour
     public bool isAlive = true;
     public bool canShoot = true;
 
+    public Coroutine BooCoroutine { get => booCoroutine; set => booCoroutine = value; }
     [SerializeField] private float kaboomRadius = 3f;
     [SerializeField] private float kaboomCooldown = 2f;
     private float kaboomTimer = 0f;
@@ -131,6 +136,13 @@ public class PlayerController : MonoBehaviour
             stats.ApplyTiny(this);
         }
     }
+    public enum Direction
+    {
+        up, 
+        down,
+        left, 
+        right
+    }
 
     public void RefreshStats()
     {
@@ -169,6 +181,7 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
+        countCheck = 0;
         playerRigidBody = GetComponent<Rigidbody2D>();
         knockback = GetComponent<KnockbackController>();
     }
@@ -207,6 +220,7 @@ public class PlayerController : MonoBehaviour
     public void OnMove(InputAction.CallbackContext context)
     {
         movementInput = context.ReadValue<Vector2>();
+        movementInput = isInverted ? -movementInput : movementInput;
 
         if (movementInput != Vector2.zero)
         {
@@ -357,15 +371,13 @@ public class PlayerController : MonoBehaviour
     }
 
     public IEnumerator ShootBullet(int direction)
-    {
-        countCheck++;
+    { 
         while (AttackPulsado)
         {
             if (canShoot && shootWaitTime <= 0f)
             {
-                if(hasIceRounds && countCheck == 5)
+                if(hasIceRounds)
                 {
-                    countCheck = 0;
                     freeze = true;
                 }
                 if (hasSpreadShot)
@@ -374,8 +386,6 @@ public class PlayerController : MonoBehaviour
                 }
                 else
                 {
-
-
                     GameObject bullet = InstantiateBullet();
 
                     BulletController bulletController = GetController(bullet);
@@ -388,16 +398,29 @@ public class PlayerController : MonoBehaviour
                         {
                             case 1:
                                 bulletController.bulletUp = true;
+                                directionCase = Direction.up;
+                                countCheck++;
                                 break;
                             case 2:
                                 bulletController.bulletDown = true;
+                                directionCase = Direction.down;
+                                countCheck++;
                                 break;
                             case 3:
                                 bulletController.bulletLeft = true;
+                                directionCase = Direction.left;
+                                countCheck++;
                                 break;
                             case 4:
                                 bulletController.bulletRight = true;
+                                directionCase = Direction.right;
+                                countCheck++;
                                 break;
+                        }
+
+                        if(hasBoo && countCheck % 5 == 0)
+                        {
+                            BooCoroutine = StartCoroutine(GetComponent<BooController>().Boo(directionCase));
                         }
                     }
                 }
@@ -432,7 +455,7 @@ public class PlayerController : MonoBehaviour
         }
         if (ice == true)
         {
-            StartCoroutine(AffectedWithIceRound());
+            iceRoundCoroutine = StartCoroutine(AffectedWithIceRound());
             shooter.GetComponent<PlayerController>().freeze = false;
         }
 
@@ -616,11 +639,22 @@ public class PlayerController : MonoBehaviour
     {
         playerSpeed = playerSpeed / 2;
 
-        yield return new WaitForSeconds(3.0f);
+        yield return new WaitForSeconds(2.0f);
 
         playerSpeed = playerSpeed * 2;
         iceRoundCoroutine = null;
     }
+
+    public IEnumerator AffectedWithBoo()
+    {
+        isInverted = true;
+        yield return new WaitForSeconds(3.0f);
+        isInverted = false;
+
+        StopCoroutine(booCoroutine);
+        booCoroutine = null;
+    }
+
 
     private IEnumerator Stasis()
     {
