@@ -9,11 +9,11 @@ public class CombatManager : MonoBehaviour
 {
     public static CombatManager instance;
 
-    [SerializeField] private int totalWin = 2;
+    [SerializeField] private int totalWin = 3;
     [SerializeField] private float endRoundDelay = 2f;
 
     [SerializeField] private string shopScene = "Shop";
-    [SerializeField] private string menuScene = "Character_Selection";
+    [SerializeField] private string menuScene = "Menu";
 
     [SerializeField] private TMP_Text winnerText;
 

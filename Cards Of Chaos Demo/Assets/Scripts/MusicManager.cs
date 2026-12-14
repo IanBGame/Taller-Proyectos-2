@@ -30,7 +30,7 @@ public class MusicManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if(scene.name == "Character_Selection")
+        if(scene.name == "Menu")
         {
             Destroy(gameObject);
         }
