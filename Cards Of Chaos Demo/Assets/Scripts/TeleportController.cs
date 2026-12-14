@@ -1,7 +1,5 @@
-using UnityEditor;
 using UnityEngine;
-using static UnityEditor.Experimental.GraphView.GraphView;
-using static UnityEngine.Audio.GeneratorInstance;
+
 
 public class TeleportController : MonoBehaviour
 {

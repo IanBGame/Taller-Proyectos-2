@@ -50,9 +50,6 @@ public class PlayerStats
             case AdvancedCardScript.CardType.sugarRush:
                 return hasSugarRush;
 
-            case AdvancedCardScript.CardType.snailTrail:
-                return hasSnailTrail;
-
             case AdvancedCardScript.CardType.tiny:
                 return hasTiny;
 
@@ -67,9 +64,6 @@ public class PlayerStats
 
             case AdvancedCardScript.CardType.dash:
                 return hasDash;
-
-            case AdvancedCardScript.CardType.beam:
-                return hasBeam;
 
             case AdvancedCardScript.CardType.rubberRounds:
                 return hasRubberRounds;

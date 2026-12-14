@@ -33,14 +33,12 @@ public class AdvancedCardScript : MonoBehaviour
     {
         iceRounds,
         sugarRush,
-        snailTrail,
         tiny,
         boo,
         confetti,
         gambling,
         whereAmI,
         dash,
-        beam,
         rubberRounds,
         spreadShot,
         pierce,
@@ -76,14 +74,6 @@ public class AdvancedCardScript : MonoBehaviour
                 if (spriteSugarRush != null)
                 { spriteRenderer.sprite = spriteSugarRush; }
                 else Debug.LogWarning("No hay Sprites en la carta: Sugar Rush (Adv)");
-
-                break;
-
-            case CardType.snailTrail:            
-            
-                if (spriteSnailTrail != null)
-                { spriteRenderer.sprite = spriteSnailTrail; }
-                else Debug.LogWarning("No hay Sprites en la carta: Snail Trail (Adv)");
 
                 break;
 
@@ -129,13 +119,7 @@ public class AdvancedCardScript : MonoBehaviour
                 else Debug.LogWarning("No hay Sprites en la carta: Dash (Adv)");
 
                 break;
-            case CardType.beam:                  
-            
-                if (spriteBeam != null)
-                { spriteRenderer.sprite = spriteBeam; }
-                else Debug.LogWarning("No hay Sprites en la carta: Beam (Adv)");
 
-                break;
             case CardType.rubberRounds:          
                 if (spriteRubberRounds != null)
                 { spriteRenderer.sprite = spriteRubberRounds; }

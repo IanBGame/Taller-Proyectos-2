@@ -13,7 +13,7 @@ public class CombatManager : MonoBehaviour
     [SerializeField] private float endRoundDelay = 2f;
 
     [SerializeField] private string shopScene = "Shop";
-    [SerializeField] private string menuScene = "Menu";
+    [SerializeField] private string menuScene = "Character_Selection";
 
     [SerializeField] private TMP_Text winnerText;
 
