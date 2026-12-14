@@ -283,6 +283,11 @@ MonoBehaviour:
   kaboomCooldown: 2
   confettiPrefab: {fileID: 4594650467161310891, guid: 843271fa9740e5a42bfd3af1bb9b64c6, type: 3}
   ConfettiInterval: 5
+  bulletSprites:
+  - {fileID: -2161823795824883812, guid: 8467a7d78b93d99498cac7ceb8c0d3e4, type: 3}
+  - {fileID: -7512153237953486877, guid: 96cd4559f5ef34e42a9c5838a326d89c, type: 3}
+  - {fileID: -3138205782591123671, guid: a6ee2399a1a30de4ea706dc73ef99e88, type: 3}
+  - {fileID: 2054343079878446250, guid: b011cd70846635b4093bab482bd5973a, type: 3}
 --- !u!50 &8963622021755807513
 Rigidbody2D:
   serializedVersion: 5
