@@ -439,7 +439,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public void TakeDamage(GameObject shooter, Vector2 direction, bool ice)
+    public void TakeDamage(GameObject shooter, Vector2 direction, bool ice, bool closeUpMagic)
     {
         if (!canShoot || !isAlive || isInvulnerable)
         {
@@ -453,6 +453,10 @@ public class PlayerController : MonoBehaviour
             WhereAmI();
         }
 
+        if(closeUpMagic)
+        {
+            currentHealth--;
+        }
         currentHealth--;
 
         currentHealth = Mathf.Max(0, currentHealth);
