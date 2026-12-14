@@ -10,7 +10,7 @@ public class PlayerStats
     public float playerSpeed = 5f;
     public float Health = 3f;
     public float shootTime = 1f;
-    public float shootRange = 3f;
+    public float shootRange = 1.5f;
     public float projectileSize = 1f;
     public float playerSize = 0.828202f;
 

@@ -1,5 +1,6 @@
 using UnityEngine;
 
+
 public class BulletController : MonoBehaviour
 {
     public float bulletSpeed;
@@ -7,6 +8,7 @@ public class BulletController : MonoBehaviour
     public GameObject shooter;
 
     public int playerNumber;
+    private float closeUpMagicTimer;
 
     public bool bulletUp;
     public bool bulletDown;
@@ -14,23 +16,41 @@ public class BulletController : MonoBehaviour
     public bool bulletRight;
 
     public bool isIceBullet = false;
-    public bool isPierce;
+    public bool isPierce = false;
+    public bool isExplodingRounds = false;
+    private bool closeUpMagicBool = false;
 
     public bool useCustomDirection = false;
     public Vector2 customDirection;
 
     public int maxBounces = 3;
-
-    // Guardamos la dirección exacta en la que se mueve la bala
     private Vector2 moveDirection;
 
     void Start()
     {
-        // Inicializamos la dirección inicial por si choca nada más dispararse
         moveDirection = GetCurrentDirection();
-        if(shooter.GetComponent<PlayerController>().freeze == true)
+        if (shooter != null)
         {
-            isIceBullet = true;
+            PlayerController pc = shooter.GetComponent<PlayerController>();
+
+            closeUpMagicTimer = pc.shootRange - 0.2f;
+            if (pc != null)
+            {
+                if (pc.freeze)
+                {
+                    isIceBullet = true;
+                }
+
+                if (pc.hasExplodingRounds)
+                {
+                    isExplodingRounds = true;
+                }
+            }
+        }
+
+        if(shooter.GetComponent<PlayerController>().hasCloseUpMagic)
+        {
+            closeUpMagicBool = true;
         }
     }
 
@@ -62,7 +82,6 @@ public class BulletController : MonoBehaviour
             }
         }
 
-        // Calculamos el vector real hacia donde avanzó la bala este frame
         Vector2 delta = (Vector2)(transform.position - prevPos);
         if (delta.sqrMagnitude > 0.00001f)
         {
@@ -71,9 +90,37 @@ public class BulletController : MonoBehaviour
 
         bulletTimer -= Time.deltaTime;
 
+        if(closeUpMagicBool)
+        {
+            if (bulletTimer <= closeUpMagicTimer)
+            {
+                closeUpMagicBool = false;
+            }
+        }
+        
         if (bulletTimer <= 0)
         {
-            Destroy(gameObject);
+            if (isExplodingRounds)
+            {
+                bulletSpeed = 0f;
+                useCustomDirection = false;
+                bulletUp = false;
+                bulletDown = false;
+                bulletLeft = false;
+                bulletRight = false;
+
+                Collider2D col = GetComponent<Collider2D>();
+                if (col != null)
+                {
+                    col.isTrigger = true;
+                }
+
+                StartCoroutine(ExpandAndExplode(0.85f, 0.5f));
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
 
@@ -83,7 +130,7 @@ public class BulletController : MonoBehaviour
 
         PlayerController target = other.GetComponentInParent<PlayerController>();
 
-        if (target == null) // Pared
+        if (target == null)
         {
             PlayerController shooterController = shooter != null ? shooter.GetComponent<PlayerController>() : null;
 
@@ -118,7 +165,7 @@ public class BulletController : MonoBehaviour
 
         if (shooter != null)
         {
-            target.TakeDamage(shooter, moveDirection, isIceBullet);
+            target.TakeDamage(shooter, moveDirection, isIceBullet, closeUpMagicBool);
         }
 
         if (!isPierce)
@@ -126,7 +173,6 @@ public class BulletController : MonoBehaviour
             Destroy(gameObject);
         }
     }
-
 
     private Vector2 GetCurrentDirection()
     {
@@ -136,5 +182,29 @@ public class BulletController : MonoBehaviour
         if (bulletLeft) return Vector2.left;
         if (bulletRight) return Vector2.right;
         return Vector2.right;
+    }
+
+    private System.Collections.IEnumerator ExpandAndExplode(float expandDuration, float delayAfterExpand)
+    {
+        Vector3 startScale = transform.localScale;
+        Vector3 targetScale = new Vector3(2.5f, 2.5f, 1f);
+        float elapsed = 0f;
+
+        while (elapsed < expandDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / expandDuration);
+            transform.localScale = Vector3.Lerp(startScale, targetScale, t);
+            yield return null;
+        }
+
+        transform.localScale = targetScale;
+
+        if (delayAfterExpand > 0f)
+        {
+            yield return new WaitForSeconds(delayAfterExpand);
+        }
+
+        Destroy(gameObject);
     }
 }

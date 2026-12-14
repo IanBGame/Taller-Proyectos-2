@@ -16,9 +16,18 @@ public class AdvancedCardScript : MonoBehaviour
     public Sprite spriteWhereAmI; 
     public Sprite spriteRubberRounds; 
     public Sprite spriteIceRounds; 
+    public Sprite spriteBoo;
+    public Sprite spriteExplodingRounds;
+    public Sprite spriteSugarRush;
+    public Sprite spriteDash;
+    public Sprite spriteConfetti;
+    public Sprite spriteGambling; 
+    public Sprite spriteSnailTrail; 
+    public Sprite spriteBeam;
+    public Sprite spriteStasis;
+    public Sprite spriteKaboom;
 
     [SerializeField] private float fireRateDecrease = 0.05f;
-
 
     public enum CardType
     {
@@ -62,11 +71,19 @@ public class AdvancedCardScript : MonoBehaviour
 
                 break;
 
-            case CardType.sugarRush:             //Por implementar
+            case CardType.sugarRush:       
+                  
+                if (spriteSugarRush != null)
+                { spriteRenderer.sprite = spriteSugarRush; }
+                else Debug.LogWarning("No hay Sprites en la carta: Sugar Rush (Adv)");
 
                 break;
 
-            case CardType.snailTrail:            //Por implementar
+            case CardType.snailTrail:            
+            
+                if (spriteSnailTrail != null)
+                { spriteRenderer.sprite = spriteSnailTrail; }
+                else Debug.LogWarning("No hay Sprites en la carta: Snail Trail (Adv)");
 
                 break;
 
@@ -78,13 +95,25 @@ public class AdvancedCardScript : MonoBehaviour
 
                 break;
 
-            case CardType.boo:                   //Por implementar
+            case CardType.boo:        
+                
+                if (spriteBoo != null)
+                { spriteRenderer.sprite = spriteBoo; }
+                else Debug.LogWarning("No hay Sprites en la carta: Boo (Adv)");
 
                 break;
-            case CardType.confetti:              //Por implementar
+            case CardType.confetti:              
+
+                if (spriteConfetti != null)
+                { spriteRenderer.sprite = spriteConfetti; }
+                else Debug.LogWarning("No hay Sprites en la carta: Confetti (Adv)");
 
                 break;
-            case CardType.gambling:              //Por implementar
+            case CardType.gambling:              
+            
+                if (spriteGambling != null)
+                { spriteRenderer.sprite = spriteGambling; }
+                else Debug.LogWarning("No hay Sprites en la carta: Gambling (Adv)");
 
                 break;
             case CardType.whereAmI:
@@ -93,10 +122,18 @@ public class AdvancedCardScript : MonoBehaviour
                 else Debug.LogWarning("No hay Sprites en la carta: Where am I (Adv)");
 
                 break;
-            case CardType.dash:                    //Por implementar
+            case CardType.dash:                    
+            
+                if (spriteDash != null)
+                { spriteRenderer.sprite = spriteDash; }
+                else Debug.LogWarning("No hay Sprites en la carta: Dash (Adv)");
 
                 break;
-            case CardType.beam:                  //Por implementar
+            case CardType.beam:                  
+            
+                if (spriteBeam != null)
+                { spriteRenderer.sprite = spriteBeam; }
+                else Debug.LogWarning("No hay Sprites en la carta: Beam (Adv)");
 
                 break;
             case CardType.rubberRounds:          
@@ -122,7 +159,11 @@ public class AdvancedCardScript : MonoBehaviour
             case CardType.closeUpMagic:                 //Por implementar
 
                 break;
-            case CardType.explodingRounds:               //Por implementar
+            case CardType.explodingRounds:
+
+                if (spriteExplodingRounds != null)
+                { spriteRenderer.sprite = spriteExplodingRounds; }
+                else Debug.LogWarning("No hay Sprites en la carta: Exploding Rounds (Adv)");
 
                 break;
             case CardType.heal:
@@ -132,10 +173,18 @@ public class AdvancedCardScript : MonoBehaviour
                 else Debug.LogWarning("No hay Sprites en la carta: Heal (Adv)");
 
                 break;
-            case CardType.stasis:                        //Por implementar
+            case CardType.stasis:                        
+            
+                if (spriteStasis != null)
+                { spriteRenderer.sprite = spriteStasis; }
+                else Debug.LogWarning("No hay Sprites en la carta: Stasis (Adv)");
 
                 break;
-            case CardType.kaboom:                         //Por implementar
+            case CardType.kaboom:         
+
+                if (spriteKaboom != null)
+                { spriteRenderer.sprite = spriteKaboom; }
+                else Debug.LogWarning("No hay Sprites en la carta: Kaboom (Adv)");
 
                 break;
         }
@@ -187,7 +236,6 @@ public class AdvancedCardScript : MonoBehaviour
 
         shopManager.PlayerTookCard(target.playerID);
     }
-
     private bool TryApplyCard(PlayerStats stats,PlayerController target)
     {
         if (cardType == CardType.gambling)
@@ -261,6 +309,14 @@ public class AdvancedCardScript : MonoBehaviour
             case CardType.confetti:
                 playerStats.hasConfetti = true;
                 break;
+            
+            case CardType.boo:
+                playerStats.hasBoo = true;
+                break;
+
+            case CardType.explodingRounds:
+                playerStats.hasExplodingRounds = true;
+                break;
 
             default:
                 // Carta todavía sin implementar
@@ -293,7 +349,11 @@ private bool GiveRandomPower(PlayerStats stats, PlayerController target)
         CardType.sugarRush,
         CardType.dash,
         CardType.stasis,
-        CardType.confetti
+        CardType.confetti,
+        CardType.iceRounds,
+        CardType.rubberRounds,
+        CardType.boo,
+        CardType.explodingRounds
         };
 
         advancedCards.RemoveAll(type => stats.HasAdvancedCard(type));
