@@ -236,7 +236,6 @@ public class AdvancedCardScript : MonoBehaviour
 
         shopManager.PlayerTookCard(target.playerID);
     }
-
     private bool TryApplyCard(PlayerStats stats,PlayerController target)
     {
         if (cardType == CardType.gambling)
