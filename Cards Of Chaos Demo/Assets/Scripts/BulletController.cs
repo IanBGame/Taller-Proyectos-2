@@ -15,7 +15,8 @@ public class BulletController : MonoBehaviour
     public bool bulletRight;
 
     public bool isIceBullet = false;
-    public bool isPierce;
+    public bool isPierce = false;
+    public bool isExplodingRounds = false;
 
     public bool useCustomDirection = false;
     public Vector2 customDirection;
@@ -29,9 +30,21 @@ public class BulletController : MonoBehaviour
     {
         // Inicializamos la dirección inicial por si choca nada más dispararse
         moveDirection = GetCurrentDirection();
-        if(shooter.GetComponent<PlayerController>().freeze == true)
+        if (shooter != null)
         {
-            isIceBullet = true;
+            PlayerController pc = shooter.GetComponent<PlayerController>();
+            if (pc != null)
+            {
+                if (pc.freeze)
+                {
+                    isIceBullet = true;
+                }
+
+                if (pc.hasExplodingRounds)
+                {
+                    isExplodingRounds = true;
+                }
+            }
         }
     }
 
@@ -74,7 +87,27 @@ public class BulletController : MonoBehaviour
 
         if (bulletTimer <= 0)
         {
-            Destroy(gameObject);
+            if (isExplodingRounds)
+            {
+                bulletSpeed = 0f;
+                useCustomDirection = false;
+                bulletUp = false;
+                bulletDown = false;
+                bulletLeft = false;
+                bulletRight = false;
+
+                Collider2D col = GetComponent<Collider2D>();
+                if (col != null)
+                {
+                    col.isTrigger = true;
+                }
+
+                StartCoroutine(ExpandAndExplode(0.85f, 0.5f));
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     }
 
@@ -128,7 +161,6 @@ public class BulletController : MonoBehaviour
         }
     }
 
-
     private Vector2 GetCurrentDirection()
     {
         if (useCustomDirection) return customDirection.normalized;
@@ -137,5 +169,29 @@ public class BulletController : MonoBehaviour
         if (bulletLeft) return Vector2.left;
         if (bulletRight) return Vector2.right;
         return Vector2.right;
+    }
+
+    private System.Collections.IEnumerator ExpandAndExplode(float expandDuration, float delayAfterExpand)
+    {
+        Vector3 startScale = transform.localScale;
+        Vector3 targetScale = new Vector3(2.5f, 2.5f, 1f);
+        float elapsed = 0f;
+
+        while (elapsed < expandDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / expandDuration);
+            transform.localScale = Vector3.Lerp(startScale, targetScale, t);
+            yield return null;
+        }
+
+        transform.localScale = targetScale;
+
+        if (delayAfterExpand > 0f)
+        {
+            yield return new WaitForSeconds(delayAfterExpand);
+        }
+
+        Destroy(gameObject);
     }
 }

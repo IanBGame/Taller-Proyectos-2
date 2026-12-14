@@ -16,6 +16,8 @@ public class AdvancedCardScript : MonoBehaviour
     public Sprite spriteWhereAmI; 
     public Sprite spriteRubberRounds; 
     public Sprite spriteIceRounds; 
+    public Sprite spriteBoo;
+    public Sprite spriteExplodingRounds;
 
     [SerializeField] private float fireRateDecrease = 0.05f;
 
@@ -78,7 +80,11 @@ public class AdvancedCardScript : MonoBehaviour
 
                 break;
 
-            case CardType.boo:                   //Por implementar
+            case CardType.boo:        
+                
+                if (spriteBoo != null)
+                { spriteRenderer.sprite = spriteBoo; }
+                else Debug.LogWarning("No hay Sprites en la carta: Boo (Adv)");
 
                 break;
             case CardType.confetti:              //Por implementar
@@ -122,7 +128,11 @@ public class AdvancedCardScript : MonoBehaviour
             case CardType.closeUpMagic:                 //Por implementar
 
                 break;
-            case CardType.explodingRounds:               //Por implementar
+            case CardType.explodingRounds:
+
+                if (spriteExplodingRounds != null)
+                { spriteRenderer.sprite = spriteExplodingRounds; }
+                else Debug.LogWarning("No hay Sprites en la carta: Exploding Rounds (Adv)");
 
                 break;
             case CardType.heal:
@@ -261,6 +271,14 @@ public class AdvancedCardScript : MonoBehaviour
             case CardType.confetti:
                 playerStats.hasConfetti = true;
                 break;
+            
+            case CardType.boo:
+                playerStats.hasBoo = true;
+                break;
+
+            case CardType.explodingRounds:
+                playerStats.hasExplodingRounds = true;
+                break;
 
             default:
                 // Carta todavía sin implementar
@@ -293,7 +311,11 @@ private bool GiveRandomPower(PlayerStats stats, PlayerController target)
         CardType.sugarRush,
         CardType.dash,
         CardType.stasis,
-        CardType.confetti
+        CardType.confetti,
+        CardType.iceRounds,
+        CardType.rubberRounds,
+        CardType.boo,
+        CardType.explodingRounds
         };
 
         advancedCards.RemoveAll(type => stats.HasAdvancedCard(type));
