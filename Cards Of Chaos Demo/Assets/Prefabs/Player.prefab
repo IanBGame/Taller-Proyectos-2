@@ -257,7 +257,7 @@ MonoBehaviour:
   maxHealth: 0
   projectileSize: 0
   shootTime: 1.5
-  shootRange: 3
+  shootRange: 1.5
   playerSize: 0
   hasIceRounds: 0
   hasSugarRush: 0
