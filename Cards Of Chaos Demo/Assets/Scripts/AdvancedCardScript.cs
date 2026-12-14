@@ -18,9 +18,16 @@ public class AdvancedCardScript : MonoBehaviour
     public Sprite spriteIceRounds; 
     public Sprite spriteBoo;
     public Sprite spriteExplodingRounds;
+    public Sprite spriteSugarRush;
+    public Sprite spriteDash;
+    public Sprite spriteConfetti;
+    public Sprite spriteGambling; 
+    public Sprite spriteSnailTrail; 
+    public Sprite spriteBeam;
+    public Sprite spriteStasis;
+    public Sprite spriteKaboom;
 
     [SerializeField] private float fireRateDecrease = 0.05f;
-
 
     public enum CardType
     {
@@ -64,11 +71,19 @@ public class AdvancedCardScript : MonoBehaviour
 
                 break;
 
-            case CardType.sugarRush:             //Por implementar
+            case CardType.sugarRush:       
+                  
+                if (spriteSugarRush != null)
+                { spriteRenderer.sprite = spriteSugarRush; }
+                else Debug.LogWarning("No hay Sprites en la carta: Sugar Rush (Adv)");
 
                 break;
 
-            case CardType.snailTrail:            //Por implementar
+            case CardType.snailTrail:            
+            
+                if (spriteSnailTrail != null)
+                { spriteRenderer.sprite = spriteSnailTrail; }
+                else Debug.LogWarning("No hay Sprites en la carta: Snail Trail (Adv)");
 
                 break;
 
@@ -87,10 +102,18 @@ public class AdvancedCardScript : MonoBehaviour
                 else Debug.LogWarning("No hay Sprites en la carta: Boo (Adv)");
 
                 break;
-            case CardType.confetti:              //Por implementar
+            case CardType.confetti:              
+
+                if (spriteConfetti != null)
+                { spriteRenderer.sprite = spriteConfetti; }
+                else Debug.LogWarning("No hay Sprites en la carta: Confetti (Adv)");
 
                 break;
-            case CardType.gambling:              //Por implementar
+            case CardType.gambling:              
+            
+                if (spriteGambling != null)
+                { spriteRenderer.sprite = spriteGambling; }
+                else Debug.LogWarning("No hay Sprites en la carta: Gambling (Adv)");
 
                 break;
             case CardType.whereAmI:
@@ -99,10 +122,18 @@ public class AdvancedCardScript : MonoBehaviour
                 else Debug.LogWarning("No hay Sprites en la carta: Where am I (Adv)");
 
                 break;
-            case CardType.dash:                    //Por implementar
+            case CardType.dash:                    
+            
+                if (spriteDash != null)
+                { spriteRenderer.sprite = spriteDash; }
+                else Debug.LogWarning("No hay Sprites en la carta: Dash (Adv)");
 
                 break;
-            case CardType.beam:                  //Por implementar
+            case CardType.beam:                  
+            
+                if (spriteBeam != null)
+                { spriteRenderer.sprite = spriteBeam; }
+                else Debug.LogWarning("No hay Sprites en la carta: Beam (Adv)");
 
                 break;
             case CardType.rubberRounds:          
@@ -142,10 +173,18 @@ public class AdvancedCardScript : MonoBehaviour
                 else Debug.LogWarning("No hay Sprites en la carta: Heal (Adv)");
 
                 break;
-            case CardType.stasis:                        //Por implementar
+            case CardType.stasis:                        
+            
+                if (spriteStasis != null)
+                { spriteRenderer.sprite = spriteStasis; }
+                else Debug.LogWarning("No hay Sprites en la carta: Stasis (Adv)");
 
                 break;
-            case CardType.kaboom:                         //Por implementar
+            case CardType.kaboom:         
+
+                if (spriteKaboom != null)
+                { spriteRenderer.sprite = spriteKaboom; }
+                else Debug.LogWarning("No hay Sprites en la carta: Kaboom (Adv)");
 
                 break;
         }
@@ -197,7 +236,6 @@ public class AdvancedCardScript : MonoBehaviour
 
         shopManager.PlayerTookCard(target.playerID);
     }
-
     private bool TryApplyCard(PlayerStats stats,PlayerController target)
     {
         if (cardType == CardType.gambling)
