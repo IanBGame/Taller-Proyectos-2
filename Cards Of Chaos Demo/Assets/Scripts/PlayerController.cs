@@ -81,6 +81,8 @@ public class PlayerController : MonoBehaviour
 
     private Coroutine confettiCoroutine;
 
+    [SerializeField] private Sprite[] bulletSprites;
+
     public void LoadPlayerStats()
     {
         Debug.Log("1. Entrando en LoadPlayerStats");
@@ -332,6 +334,13 @@ public class PlayerController : MonoBehaviour
     private GameObject InstantiateBullet()
     {
         GameObject bullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+
+        SpriteRenderer bulletRenderer = bullet.GetComponent<SpriteRenderer>();
+
+        if(bulletRenderer != null && bulletSprites != null && playerID >= 0 && playerID <= bulletSprites.Length && bulletSprites[playerID] != null)
+        {
+            bulletRenderer.sprite = bulletSprites[playerID];
+        }
 
         bullet.transform.localScale *= Mathf.Max(1f, projectileSize);
 
